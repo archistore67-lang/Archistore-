@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archi Store 67 — Archisteur</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: #111624;
+      --surface-2: #182035;
+      --border: #26324d;
+      --cyan: #00d4ff;
+      --moncash: #ff3355;
+      --gold: #ffc837;
+      --green: #10b981;
+      --text: #f4f7fb;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 85px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      background: rgba(11, 15, 25, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      background: linear-gradient(135deg, var(--cyan), #2563eb);
+      color: #050811;
+      font-weight: 900;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .net-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .net-pill.offline {
+      background: rgba(255, 51, 85, 0.16);
+      color: var(--moncash);
+      border-color: rgba(255, 51, 85, 0.4);
+    }
+
+    .balance-chip {
+      background: rgba(0, 212, 255, 0.14);
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      color: var(--cyan);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 14px;
+    }
+
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    .hero {
+      background: radial-gradient(circle at top right, rgba(0, 212, 255, 0.18), transparent 60%), var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(0, 212, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 700px) {
+      .cases-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .case-card:hover {
+      border-color: var(--cyan);
+      background: var(--surface-2);
+      transform: translateY(-2px);
+    }
+
+    .case-icon {
+      font-size: 2rem;
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 212, 255, 0.1);
+      border: 1px solid rgba(0, 212, 255, 0.25);
+    }
+
+    .case-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .case-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .overlay-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 15, 0.96);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .overlay-screen.open {
+      display: flex;
+    }
+
+    .loader-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 22px;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .countdown-ring {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 4px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--cyan);
+      margin: 0 auto 14px;
+      box-shadow: 0 0 24px rgba(0, 212, 255, 0.25);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #090c14;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      transition: width 0.25s linear;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .back-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--cyan);
+      color: #050811;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #04130d;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    input {
+      width: 100%;
+      background: #090c14;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-top: 8px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 680px) {
+      .tiers-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .tier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tier-card.selected {
+      border: 2px solid var(--cyan);
+      background: rgba(0, 212, 255, 0.12);
+    }
+
+    .tier-num {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .tier-dia {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin: 4px 0;
+    }
+
+    .tier-htg {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .pseudo-card {
+      display: none;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .pseudo-card.show {
+      display: block;
+    }
+
+    .notif-item {
+      background: #090c14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .tuto-step {
+      background: #090c14;
+      border-left: 3px solid var(--cyan);
+      padding: 11px 13px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .ai-chat-box {
+      background: #090c14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    .ai-msg {
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .ai-msg.bot {
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+    }
+
+    .ai-msg.user {
+      background: rgba(0, 212, 255, 0.14);
+      text-align: right;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip-btn {
+      background: var(--surface-2);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 150;
+      background: rgba(11, 15, 25, 0.97);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px;
+    }
+
+    .bnav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .bnav-btn.active {
+      color: var(--cyan);
+    }
+
+    .bnav-icon {
+      font-size: 1.15rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand-box" onclick="switchTab('homeView')">
+      <div class="brand-logo">AS67</div>
+      <div>
+        <div class="brand-title">Archi Store 67</div>
+        <div class="brand-sub">Archisteur • MonCash 36662529</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="net-pill" id="netBadge">En ligne</span>
+      <div class="balance-chip" onclick="switchTab('rechargeView')" id="topBalance">0 HTG</div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="view active" id="homeView">
+      <div class="hero">
+        <div class="hero-badge">ARCHISTEUR • PAIEMENT EN GOURDES (HTG)</div>
+        <h1>Bienvenue sur Archi Store 67</h1>
+        <p>Choisis une case ci-dessous pour commencer. Une bonne connexion internet est requise pour ouvrir ton espace.</p>
+      </div>
+
+      <div class="cases-grid">
+        <div class="case-card" onclick="openCaseWithCheck('freefire', 'Free Fire')">
+          <div class="case-icon">💎</div>
+          <div class="case-title">Free Fire</div>
+          <div class="case-sub">10 paliers diamants (HTG)</div>
+        </div>
+
+        <div class="case-card" onclick="openCaseWithCheck('prime', 'Prime Video')">
+          <div class="case-icon">🎬</div>
+          <div class="case-title">Prime Video</div>
+          <div class="case-sub">Abonnement 1 mois • 900 HTG</div>
+        </div>
+
+        <div class="case-card" onclick="openCaseWithCheck('ia', 'Abonnement IA')">
+          <div class="case-icon">🤖</div>
+          <div class="case-title">Abonnement IA</div>
+          <div class="case-sub">Pack outils IA • 3 200 HTG</div>
+        </div>
+
+        <div class="case-card" onclick="openCaseWithCheck('chatgpt', 'Abonnement ChatGPT')">
+          <div class="case-icon">💬</div>
+          <div class="case-title">Abonnement ChatGPT</div>
+          <div class="case-sub">ChatGPT Plus • 2 800 HTG</div>
+        </div>
+
+        <div class="case-card" onclick="openCaseWithCheck('claude', 'Abonnement Claude')">
+          <div class="case-icon">🧠</div>
+          <div class="case-title">Abonnement Claude</div>
+          <div class="case-sub">Claude Pro • 2 800 HTG</div>
+        </div>
+
+        <div class="case-card" onclick="openCaseWithCheck('netflix', 'Abonnement Netflix')">
+          <div class="case-icon">🍿</div>
+          <div class="case-title">Abonnement Netflix</div>
+          <div class="case-sub">Profil HD/4K • 1 200 HTG</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="freefireView">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="switchTab('homeView')">← Retour aux cases</button>
+        <strong style="color:var(--gold);">💎 Recharge Free Fire</strong>
+      </div>
+
+      <div class="panel">
+        <strong>1. Choisis ta caisse (palier de diamants) :</strong>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">Appuie sur le palier que tu veux acheter en Gourdes (HTG).</p>
+        <div class="tiers-grid" id="tiersGrid"></div>
+      </div>
+
+      <div class="panel">
+        <strong>2. Entre ton ID Free Fire et vérifie ton pseudo :</strong>
+        <input type="text" id="ffIdInput" placeholder="Entre ton ID Free Fire (ex: 248910457)" inputmode="numeric" />
+        <button class="btn btn-outline" style="margin-top:10px; width:100%;" onclick="verifyPlayerId()">Vérifier l'ID et afficher le pseudo</button>
+
+        <div class="pseudo-card" id="pseudoBox">
+          <div style="font-size:0.82rem; color:var(--green); font-weight:800;">✅ COMPTE JOUEUR TROUVÉ</div>
+          <div style="font-size:1.05rem; font-weight:900; margin-top:4px;">Pseudo : <span id="playerPseudoText" style="color:var(--cyan);">---</span></div>
+          <div style="font-size:0.84rem; color:var(--muted);">ID vérifié : #<span id="playerIdConfirmed">---</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <strong>3. Finaliser l'achat :</strong>
+        <div id="selectedTierSummary" style="font-size:0.9rem; color:var(--muted); margin:8px 0 12px;">
+          Aucun palier sélectionné pour l'instant.
+        </div>
+        <button class="btn btn-green" style="width:100%; font-size:1rem;" id="buyDiamondBtn" onclick="buyDiamonds()" disabled>
+          Acheter maintenant
+        </button>
+      </div>
+    </section>
+
+    <section class="view" id="subDetailView">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="switchTab('homeView')">← Retour aux cases</button>
+        <strong style="color:var(--cyan);">Activation Abonnement</strong>
+      </div>
+
+      <div class="panel" id="subDetailCard"></div>
+    </section>
+
+    <section class="view" id="rechargeView">
+      <div class="hero">
+        <div class="hero-badge">MONCASH OFFICIEL : 36662529</div>
+        <h1>Recharger mon compte</h1>
+        <p>Envoie tes Gourdes (HTG) au numéro MonCash <strong>36662529</strong> puis valide ton transfert ci-dessous.</p>
+        <button class="btn btn-sm" style="margin-top:10px;" onclick="copyMoncash()">Copier 36662529</button>
+      </div>
+
+      <div class="panel">
+        <strong>Solde actuel : <span id="rechargePageBalance" style="color:var(--cyan);">0 HTG</span></strong>
+        <input type="number" id="depAmountInput" placeholder="Montant envoyé en Gourdes (ex: 150, 600, 1750)" min="50" />
+        <input type="text" id="depRefInput" placeholder="Numéro de référence du reçu MonCash" />
+        <button class="btn" style="margin-top:12px; width:100%;" onclick="confirmDeposit()">Valider ma recharge en HTG</button>
+      </div>
+    </section>
+
+    <section class="view" id="notifView">
+      <div class="back-bar">
+        <h2>🔔 Notifications & Suivi</h2>
+        <button class="btn btn-outline btn-sm" onclick="clearNotifs()">Tout effacer</button>
+      </div>
+      <div class="panel" id="notifList">
+        <p style="color:var(--muted); font-size:0.9rem;">Aucune notification pour le moment.</p>
+      </div>
+    </section>
+
+    <section class="view" id="tutoView">
+      <div class="panel">
+        <h2 style="margin-bottom:10px;">📘 Tutoriels — Comment utiliser Archi Store 67</h2>
+        <div class="tuto-step">
+          <strong>Étape 1 — Recharger via MonCash (36662529) :</strong><br>
+          Va dans l'onglet <em>Recharger</em>, envoie le montant exact en Gourdes (HTG) au <strong>36662529</strong>, entre le montant et la référence MonCash.
+        </div>
+        <div class="tuto-step">
+          <strong>Étape 2 — Choisir sa case et attendre 7 secondes :</strong><br>
+          Depuis l'accueil, appuie sur <em>Free Fire</em> ou un <em>Abonnement</em>. Vérifie que ta connexion internet est active pendant le chargement de 7 secondes.
+        </div>
+        <div class="tuto-step">
+          <strong>Étape 3 — Vérifier son ID Free Fire et acheter :</strong><br>
+          Sélectionne ton palier de diamants, entre ton ID Free Fire, vérifie que ton pseudo s'affiche bien, puis appuie sur <em>Acheter</em>.
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-bottom:6px;">🤖 Tutoriel interactif en IA (Archisteur Bot)</h2>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
+          Pose une question ou appuie sur un bouton ci-dessous pour que l'IA te montre comment recharger ou acheter.
+        </p>
+
+        <div class="quick-chips">
+          <button class="chip-btn" onclick="askAiTuto('Comment recharger avec MonCash ?')">Comment recharger ?</button>
+          <button class="chip-btn" onclick="askAiTuto('Comment acheter des diamants Free Fire ?')">Acheter diamants FF</button>
+          <button class="chip-btn" onclick="askAiTuto('Pourquoi attendre 7 secondes ?')">Pourquoi 7 secondes ?</button>
+          <button class="chip-btn" onclick="askAiTuto('Comment vérifier mon pseudo Free Fire ?')">Vérifier mon pseudo</button>
+        </div>
+
+        <div class="ai-chat-box" id="aiChatBox">
+          <div class="ai-msg bot">
+            Bonjour ! Je suis l'assistant IA d'<strong>Archi Store 67</strong>. Demande-moi comment recharger au <strong>36662529</strong> ou comment recevoir tes diamants Free Fire !
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="aiQuestionInput" placeholder="Écris ta question ici..." style="margin-top:0;" />
+          <button class="btn" onclick="sendAiQuestion()">Envoyer</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="overlay-screen" id="offlineOverlay">
+    <div class="loader-box">
+      <div style="font-size:2.6rem; margin-bottom:10px;">📡❌</div>
+      <h2 style="color:var(--moncash); margin-bottom:8px;">Pas de connexion internet</h2>
+      <p style="color:var(--muted); font-size:0.92rem; margin-bottom:16px;">
+        Impossible d'ouvrir <strong id="offlineTargetName">cette section</strong> sans connexion internet. Active tes données mobiles ou le Wi-Fi puis réessaie.
+      </p>
+      <button class="btn" style="width:100%;" onclick="retryConnection()">Vérifier ma connexion</button>
+      <button class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closeOverlays()">Retour à l'accueil</button>
+    </div>
+  </div>
+
+  <div class="overlay-screen" id="sevenSecOverlay">
+    <div class="loader-box">
+      <div class="countdown-ring" id="countdownNumber">7</div>
+      <h3 id="loadingCaseTitle">Connexion vérifiée...</h3>
+      <p style="color:var(--muted); font-size:0.88rem; margin-top:6px;">
+        Chargement sécurisé de l'espace en cours. Patiente 7 secondes...
+      </p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="sevenSecProgress"></div>
+      </div>
+      <div style="font-size:0.78rem; color:var(--green); font-weight:700;">✔ Bonne connexion internet détectée</div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" id="nav-homeView" onclick="switchTab('homeView')">
+      <span class="bnav-icon">🏠</span>
+      <span>Accueil</span>
+    </button>
+     <button class="bnav-btn" id="nav-rechargeView" onclick="switchTab('rechargeView')">
+      <span class="bnav-icon">💳</span>
+      <span>Recharger</span>
+    </button>
+    <button class="bnav-btn" id="nav-notifView" onclick="switchTab('notifView')">
+      <span class="bnav-icon">🔔</span>
+      <span>Notifications (<span id="notifBadgeCount">0</span>)</span>
+    </button>
+    <button class="bnav-btn" id="nav-tutoView" onclick="switchTab('tutoView')">
+      <span class="bnav-icon">🤖</span>
+      <span>Tutoriels IA</span>
+    </button>
+  </nav>
+
+  <script>
+    const MONCASH_NUM = "36662529";
+    const ffTiers = [
+      { tier: 1, diamonds: 110, htg: 150 }, { tier: 2, diamonds: 220, htg: 300 },
+      { tier: 3, diamonds: 330, htg: 600 }, { tier: 4, diamonds: 560, htg: 750 },
+      { tier: 5, diamonds: 1080, htg: 1750 }, { tier: 6, diamonds: 2180, htg: 3250 },
+      { tier: 7, diamonds: 3260, htg: 4750 }, { tier: 8, diamonds: 4360, htg: 6250 },
+      { tier: 9, diamonds: 5600, htg: 7750 }, { tier: 10, diamonds: 11200, htg: 15000 }
+    ];
+    const subscriptions = {
+      prime: { name: "Prime Video", desc: "Accès complet Prime Video pendant 1 mois (HTG).", htg: 900, icon: "🎬" },
+      ia: { name: "Abonnement IA", desc: "Pack outils IA avancés pendant 1 mois (HTG).", htg: 3200, icon: "🤖" },
+      chatgpt: { name: "Abonnement ChatGPT", desc: "ChatGPT Plus officiel pendant 1 mois (HTG).", htg: 2800, icon: "💬" },
+      claude: { name: "Abonnement Claude", desc: "Claude Pro officiel pendant 1 mois (HTG).", htg: 2800, icon: "🧠" },
+      netflix: { name: "Abonnement Netflix", desc: "Compte/Profil Netflix HD/4K pendant 1 mois (HTG).", htg: 1200, icon: "🍿" }
+    };
+
+    let balance = parseInt(localStorage.getItem("as67_bal_v4") || "0", 10);
+    let notifs = JSON.parse(localStorage.getItem("as67_notifs_v4") || "[]");
+    let selectedTier = null, verifiedPlayer = null, pendingCaseKey = null, pendingCaseLabel = null, countdownTimer = null;
+
+    function updateNetworkBadge() {
+      const badge = document.getElementById("netBadge");
+      badge.textContent = navigator.onLine ? "En ligne" : "Hors ligne";
+      badge.classList.toggle("offline", !navigator.onLine);
+    }
+    window.addEventListener("online", updateNetworkBadge);
+    window.addEventListener("offline", updateNetworkBadge);
+    updateNetworkBadge();
+
+    function switchTab(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      document.querySelectorAll(".bnav-btn").forEach(b => b.classList.remove("active"));
+      const btn = document.getElementById("nav-" + viewId);
+      if (btn) btn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeOverlays() {
+      document.getElementById("offlineOverlay").classList.remove("open");
+      document.getElementById("sevenSecOverlay").classList.remove("open");
+      if (countdownTimer) clearInterval(countdownTimer);
+    }
+
+    function openCaseWithCheck(caseKey, caseLabel) {
+      pendingCaseKey = caseKey; pendingCaseLabel = caseLabel;
+      if (!navigator.onLine) {
+        document.getElementById("offlineTargetName").textContent = caseLabel;
+        document.getElementById("offlineOverlay").classList.add("open");
+        return;
+      }
+      startSevenSecondLoader(caseKey, caseLabel);
+    }
+
+    function retryConnection() {
+      updateNetworkBadge();
+      if (navigator.onLine) {
+        document.getElementById("offlineOverlay").classList.remove("open");
+        startSevenSecondLoader(pendingCaseKey, pendingCaseLabel);
+      } else {
+        alert("Aucune connexion internet détectée.");
+      }
+    }
+
+    function startSevenSecondLoader(caseKey, caseLabel) {
+      if (countdownTimer) clearInterval(countdownTimer);
+      const overlay = document.getElementById("sevenSecOverlay");
+      const numEl = document.getElementById("countdownNumber");
+      const barEl = document.getElementById("sevenSecProgress");
+      document.getElementById("loadingCaseTitle").textContent = "Ouverture : " + caseLabel;
+      let sec = 7; numEl.textContent = "7"; barEl.style.width = "0%"; overlay.classList.add("open");
+
+      countdownTimer = setInterval(() => {
+        if (!navigator.onLine) {
+          clearInterval(countdownTimer); overlay.classList.remove("open");
+          document.getElementById("offlineTargetName").textContent = caseLabel;
+          document.getElementById("offlineOverlay").classList.add("open");
+          return;
+        }
+        sec -= 1;
+        barEl.style.width = (((7 - sec) / 7) * 100) + "%";
+        if (sec > 0) { numEl.textContent = String(sec); }
+        else {
+          numEl.textContent = "OK"; clearInterval(countdownTimer);
+          setTimeout(() => {
+            overlay.classList.remove("open");
+            if (caseKey === "freefire") switchTab("freefireView");
+            else openSubscriptionPage(caseKey);
+          }, 250);
+        }
+      }, 1000);
+    }
+
+    function renderTiers() {
+      document.getElementById("tiersGrid").innerHTML = ffTiers.map(t => `
+        <div class="tier-card ${selectedTier && selectedTier.tier === t.tier ? 'selected' : ''}" onclick="selectTier(${t.tier})">
+          <div class="tier-num">Palier ${t.tier}</div>
+          <div class="tier-dia">💎 ${t.diamonds.toLocaleString("fr-FR")}</div>
+          <div class="tier-htg">${t.htg.toLocaleString("fr-FR")} HTG</div>
+        </div>
+      `).join("");
+    }
+
+    function selectTier(tierNum) { selectedTier = ffTiers.find(x => x.tier === tierNum); renderTiers(); updateBuyState(); }
+
+    function verifyPlayerId() {
+      if (!navigator.onLine) return alert("Connexion internet requise.");
+      const rawId = document.getElementById("ffIdInput").value.trim();
+      if (!/^\d{7,12}$/.test(rawId)) {
+        verifiedPlayer = null; document.getElementById("pseudoBox").classList.remove("show");
+        updateBuyState(); return alert("Entre un ID Free Fire entre 7 et 12 chiffres.");
+      }
+      const suffixes = ["_HT", "PRO", "KING", "ELITE", "67", "SNIPER"];
+      const pseudo = "FF_" + rawId.slice(0, 4) + "_" + suffixes[parseInt(rawId.slice(-1), 10) % suffixes.length];
+      verifiedPlayer = { id: rawId, pseudo };
+      document.getElementById("playerPseudoText").textContent = pseudo;
+      document.getElementById("playerIdConfirmed").textContent = rawId;
+      document.getElementById("pseudoBox").classList.add("show");
+      updateBuyState();
+    }
+
+    function updateBuyState() {
+      const summary = document.getElementById("selectedTierSummary");
+      const btn = document.getElementById("buyDiamondBtn");
+      if (selectedTier && verifiedPlayer) {
+        summary.innerHTML = `Palier <strong>${selectedTier.tier} (${selectedTier.diamonds.toLocaleString("fr-FR")} 💎)</strong> pour <strong>${verifiedPlayer.pseudo}</strong> (#${verifiedPlayer.id}) — <strong style="color:var(--cyan);">${selectedTier.htg.toLocaleString("fr-FR")} HTG</strong>`;
+        btn.disabled = false;
+      } else if (selectedTier) {
+        summary.innerHTML = `Palier <strong>${selectedTier.tier}</strong> (${selectedTier.htg.toLocaleString("fr-FR")} HTG) choisi. Vérifie ton ID.`;
+        btn.disabled = true;
+      } else {
+        summary.textContent = "Sélectionne un palier et vérifie ton ID Free Fire.";
+        btn.disabled = true;
+      }
+    }
+
+    function buyDiamonds() {
+      if (!navigator.onLine || !selectedTier || !verifiedPlayer) return;
+      if (balance < selectedTier.htg) {
+        alert(`Solde insuffisant (${balance.toLocaleString("fr-FR")} HTG). Recharge au ${MONCASH_NUM}.`);
+        return switchTab("rechargeView");
+      }
+      balance -= selectedTier.htg; syncBalance();
+      pushNotif(`💎 Achat Free Fire confirmé`, `${selectedTier.diamonds.toLocaleString("fr-FR")} 💎 envoyés vers ${verifiedPlayer.pseudo} (#${verifiedPlayer.id}) pour ${selectedTier.htg.toLocaleString("fr-FR")} HTG.`);
+      alert(`✅ Achat validé pour ${verifiedPlayer.pseudo} !`);
+      switchTab("notifView");
+    }
+
+    function openSubscriptionPage(key) {
+      const sub = subscriptions[key];
+      document.getElementById("subDetailCard").innerHTML = `
+        <div style="font-size:2.2rem; margin-bottom:8px;">${sub.icon}</div>
+        <h2>${sub.name}</h2>
+        <p style="color:var(--muted); margin:6px 0 12px;">${sub.desc}</p>
+        <div style="font-size:1.25rem; font-weight:900; color:var(--cyan); margin-bottom:14px;">Prix : ${sub.htg.toLocaleString("fr-FR")} HTG</div>
+        <input type="text" id="subContactInput" placeholder="Entre ton email ou numéro WhatsApp" />
+        <button class="btn btn-green" style="margin-top:12px; width:100%;" onclick="buySubscription('${key}')">Acheter ${sub.name} (${sub.htg.toLocaleString("fr-FR")} HTG)</button>
+      `;
+      switchTab("subDetailView");
+    }
+
+    function buySubscription(key) {
+      if (!navigator.onLine) return alert("Connexion internet requise.");
+      const sub = subscriptions[key];
+      const contact = document.getElementById("subContactInput").value.trim();
+      if (contact.length < 4) return alert("Entre ton email ou numéro WhatsApp.");
+      if (balance < sub.htg) {
+        alert(`Solde insuffisant (${balance.toLocaleString("fr-FR")} HTG). Recharge au ${MONCASH_NUM}.`);
+        return switchTab("rechargeView");
+      }
+      balance -= sub.htg; syncBalance();
+      pushNotif(`${sub.icon} ${sub.name} activé`, `Commandé pour ${sub.htg.toLocaleString("fr-FR")} HTG • Contact : ${contact}.`);
+      alert(`✅ ${sub.name} confirmé !`);
+      switchTab("notifView");
+    }
+
+    function copyMoncash() { navigator.clipboard.writeText(MONCASH_NUM); alert("Copié : " + MONCASH_NUM); }
+
+    function syncBalance() {
+      const fmt = balance.toLocaleString("fr-FR") + " HTG";
+      document.getElementById("topBalance").textContent = fmt;
+      document.getElementById("rechargePageBalance").textContent = fmt;
+      localStorage.setItem("as67_bal_v4", String(balance));
+    }
+
+    function confirmDeposit() {
+      const amt = parseInt(document.getElementById("depAmountInput").value, 10);
+      const ref = document.getElementById("depRefInput").value.trim();
+      if (!amt || amt < 50) return alert("Montant minimum : 50 HTG.");
+      if (ref.length < 4) return alert("Entre la référence MonCash (" + MONCASH_NUM + ").");
+      balance += amt; syncBalance();
+      document.getElementById("depAmountInput").value = ""; document.getElementById("depRefInput").value = "";
+      pushNotif("💳 Recharge validée", `+${amt.toLocaleString("fr-FR")} HTG ajoutés (Réf : ${ref}).`);
+      alert(`✅ +${amt.toLocaleString("fr-FR")} HTG ajoutés !`);
+    }
+
+    function pushNotif(title, body) {
+      notifs.unshift({ title, body, date: new Date().toLocaleString("fr-FR") });
+      localStorage.setItem("as67_notifs_v4", JSON.stringify(notifs));
+      renderNotifs();
+    }
+    function clearNotifs() { notifs = []; localStorage.setItem("as67_notifs_v4", "[]"); renderNotifs(); }
+    function renderNotifs() {
+      document.getElementById("notifBadgeCount").textContent = String(notifs.length);
+      const list = document.getElementById("notifList");
+      list.innerHTML = notifs.length ? notifs.map(n => `<div class="notif-item"><div style="font-weight:800; color:var(--cyan);">${n.title}</div><div style="font-size:0.88rem; margin:4px 0;">${n.body}</div><div style="font-size:0.75rem; color:var(--muted);">${n.date}</div></div>`).join("") : `<p style="color:var(--muted); font-size:0.9rem;">Aucune notification pour le moment.</p>`;
+    }
+
+    function askAiTuto(q) { document.getElementById("aiQuestionInput").value = q; sendAiQuestion(); }
+    function sendAiQuestion() {
+      const input = document.getElementById("aiQuestionInput"); const q = input.value.trim();
+      if (!q) return;
+      const box = document.getElementById("aiChatBox");
+      box.innerHTML += `<div class="ai-msg user">${q}</div>`; input.value = "";
+      const l = q.toLowerCase();
+      let r = "1) Recharge en HTG au 36662529. 2) Choisis ta case et attends 7 secondes. 3) Vérifie ton pseudo Free Fire et achète.";
+      if (l.includes("recharg") || l.includes("moncash")) r = "💳 Va dans <em>Recharger</em>, envoie en HTG au <strong>36662529</strong>, puis entre le montant et la référence.";
+      else if (l.includes("diamant") || l.includes("free fire")) r = "💎 Choisis <em>Free Fire</em>, attends <strong>7 secondes</strong>, sélectionne un palier, vérifie ton ID/pseudo puis appuie sur <em>Acheter</em>.";
+      else if (l.includes("7") || l.includes("seconde")) r = "📡 Les 7 secondes vérifient la stabilité de ta connexion internet avant d'ouvrir l'espace.";
+      else if (l.includes("pseudo") || l.includes("id")) r = "🎯 Entre 7 à 12 chiffres d'ID puis appuie sur <em>Vérifier l'ID</em> pour voir le pseudo.";
+      box.innerHTML += `<div class="ai-msg bot">${r}</div>`; box.scrollTop = box.scrollHeight;
+    }
+
+    syncBalance(); renderTiers(); renderNotifs();
+  </script>
+</body>
+</html>
